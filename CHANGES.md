@@ -1,3 +1,8 @@
+# 3.4.1 — the new-app link is a 44 px target — 2026-11-29
+
+- The "לאפליקציה החדשה" link on the transfer screen (both views) was 36 px high; it is now at least 44x44 px,
+  like every other control. Found by the lab in haimuniya/haimunia-app-demo (Q-71/Q-74). No change to data or storage.
+
 # 3.4.0 — QA audit fixes — 2026-11-13
 
 Fixes from the 2026-11 QA audit. No change to the database (box-log-db stays
