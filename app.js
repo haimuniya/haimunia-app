@@ -15,7 +15,7 @@ let barWeight = 20;
 // Single source of truth for the app version. After bumping this, run
 // `npm run sync-version` to copy it into SW_VERSION in sw.js — `npm test`
 // fails if the two drift apart.
-const APP_VERSION = "3.4.0";
+const APP_VERSION = "3.4.1";
 
 // A movement typed into the WOD builder that isn't in the built-in list
 // above - persisted (see WODTAGSTORE), same "custom X" pattern as
@@ -1897,7 +1897,7 @@ function renderTransferContent() {
       <button class="chip-btn" data-action="transfer-copy" style="width:100%; min-height:44px; margin-bottom:10px;">העתקת הקוד</button>
       <div class="footer-note" style="margin-bottom:0;">הקוד מוצג פעם אחת. הוא תקף פעם אחת ול-24 שעות. באפליקציה החדשה, אחרי שהיא מותקנת במסך הבית: הגדרות ← קוד העברה, ומדביקים. היומן כאן לא נמחק.</div>
     </div>
-    ${url ? `<div class="settings-block"><a class="link-btn" href="${esc(url)}" target="_blank" rel="noopener">לאפליקציה החדשה</a></div>` : ""}`;
+    ${url ? `<div class="settings-block"><a class="link-btn link-btn--tap" href="${esc(url)}" target="_blank" rel="noopener">לאפליקציה החדשה</a></div>` : ""}`;
   }
   return `
     <div class="settings-block">
@@ -1905,7 +1905,7 @@ function renderTransferContent() {
       ${transferState.error ? `<div class="footer-note" role="alert" style="color:var(--red-text);">${esc(transferState.error)}</div>` : ""}
       <button class="chip-btn" data-action="transfer-create" style="width:100%; min-height:44px;"${transferState.busy ? " disabled" : ""}>${transferState.busy ? "מצפין ושולח…" : "יצירת קוד העברה"}</button>
     </div>
-    ${url ? `<div class="settings-block"><div class="footer-note" style="margin-bottom:6px;">אפשר גם לפתוח את האפליקציה החדשה ולהתקין אותה קודם.</div><a class="link-btn" href="${esc(url)}" target="_blank" rel="noopener">לאפליקציה החדשה</a></div>` : ""}`;
+    ${url ? `<div class="settings-block"><div class="footer-note" style="margin-bottom:6px;">אפשר גם לפתוח את האפליקציה החדשה ולהתקין אותה קודם.</div><a class="link-btn link-btn--tap" href="${esc(url)}" target="_blank" rel="noopener">לאפליקציה החדשה</a></div>` : ""}`;
 }
 function paintTransfer() {
   const body = document.getElementById("transferBody");

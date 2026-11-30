@@ -2606,6 +2606,8 @@
   #welcomeOverlay .scene-page__intro{ top:calc(var(--scene-photo-height) - 12px); transform:translateY(-100%); }
   /* 12: one line on usage counting. */
   .welcome-usage-note{ margin:14px auto 0; max-width:34ch; color:var(--steel); font-size:12px; line-height:1.6; }
+  /* 3.4.1: a link that is the action of its block is a 44 px target (the new club app link was 36 px high). */
+  .link-btn--tap{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px; padding:0 8px; }
   .welcome-usage-note .link-btn{ display:flex; margin:0 auto; font-size:12px; min-height:44px; padding:0 8px; }
   #settingsOverlay.above-welcome{ z-index:60; }
   /* 10: on a desktop the welcome sheet stands on an opaque backdrop - the
