@@ -1,3 +1,15 @@
+# 3.4.2 — the move to the new app is on — 2026-12-02
+
+- Q-81 (owner, 2026-12-02): `newApp.enabled` is true in app-config.js.
+  - The home screen shows the dismissible invitation "האפליקציה החדשה של האימוניה".
+  - Settings shows "מעבר לאפליקציה החדשה", with "יצירת קוד העברה" for the encrypted transfer code. That link is
+    now a 44 px target, like the other new-app links (Q-74).
+  - Nothing else changes; this app keeps working. false turns it all off again.
+- test/new-app-transfer.test.mjs:
+  - "shipped ON": the real config has the move enabled with an https address; the invitation and the Settings
+    row render.
+  - "switched OFF" still proves the switch hides everything.
+
 # 3.4.1 — the new-app link is a 44 px target — 2026-11-29
 
 - The "לאפליקציה החדשה" link on the transfer screen (both views) was 36 px high; it is now at least 44x44 px,
