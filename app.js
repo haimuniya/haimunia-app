@@ -15,7 +15,7 @@ let barWeight = 20;
 // Single source of truth for the app version. After bumping this, run
 // `npm run sync-version` to copy it into SW_VERSION in sw.js — `npm test`
 // fails if the two drift apart.
-const APP_VERSION = "3.4.1";
+const APP_VERSION = "3.4.2";
 
 // A movement typed into the WOD builder that isn't in the built-in list
 // above - persisted (see WODTAGSTORE), same "custom X" pattern as
@@ -1813,7 +1813,7 @@ function renderNewAppSettingsBlock() {
         <div class="settings-block-title">מעבר לאפליקציה החדשה</div>
         <div class="footer-note">קוד העברה מעביר את כל היומן לאפליקציה החדשה בלי קובץ. הוא מוצפן בטלפון הזה, תקף פעם אחת ול-24 שעות.</div>
         <div class="flex items-center justify-center gap-10" style="margin-bottom:0; flex-wrap:wrap;">
-          <button class="link-btn" data-action="open-transfer">יצירת קוד העברה</button>
+          <button class="link-btn link-btn--tap" data-action="open-transfer">יצירת קוד העברה</button>
         </div>
       </div>`;
 }

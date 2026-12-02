@@ -1,8 +1,8 @@
 // THE MOVE TO THE NEW CLUB APP, FROM THE MEMBER'S SIDE.
 //
 // Owner decision (2026-11-12): this app keeps working with no end date; every
-// member chooses if and when to move. The invitation and the transfer code are
-// built, and OFF until HAIMUNIA_CONFIG.newApp.enabled is turned on.
+// member chooses if and when to move. Q-81 (owner, 2026-12-02): shipped ON
+// (HAIMUNIA_CONFIG.newApp.enabled); the switch still turns it all off.
 //
 // The transfer code: the backup (body weight included) is encrypted on this
 // phone with a key that exists only in the code. Only ciphertext leaves.
@@ -38,7 +38,8 @@ async function derive(codeBytes) {
 }
 
 // Node's web platform for the parts jsdom lacks, and the flag turned on for the tests that need it.
-function platform({ enabled = false, respond = () => Promise.resolve({ ok: true, status: 200 }) } = {}) {
+// enabled: true or false forces the switch; left out, the shipped app-config.js decides.
+function platform({ enabled, respond = () => Promise.resolve({ ok: true, status: 200 }) } = {}) {
   const calls = [];
   return {
     calls,
@@ -52,28 +53,40 @@ function platform({ enabled = false, respond = () => Promise.resolve({ ok: true,
         calls.push({ url: String(url), init });
         return String(url).includes("/functions/v1/transfer-put") ? respond(url, init) : Promise.resolve({ ok: true, status: 201 });
       };
-      if (enabled) {
+      if (enabled === true || enabled === false) {
         let cfg;
         Object.defineProperty(w, "HAIMUNIA_CONFIG", {
           configurable: true,
           get: () => cfg,
-          set: (v) => { cfg = Object.freeze({ ...v, newApp: Object.freeze({ enabled: true, url: "https://haimunia.pages.dev/" }) }); },
+          set: (v) => { cfg = Object.freeze({ ...v, newApp: Object.freeze({ enabled, url: "https://haimunia.pages.dev/" }) }); },
         });
       }
     },
   };
 }
 
-test("shipped OFF: no invitation, no transfer row, and the action does nothing", async () => {
+test("Q-81: shipped ON: app-config has the move enabled with an https address, so the invitation and the Settings row show", async () => {
+  const src = readFileSync(new URL("../app-config.js", import.meta.url), "utf8");
+  assert.match(src, /newApp: Object\.freeze\(\{\n\s+enabled: true,\n\s+url: "https:\/\/haimunia\.pages\.dev\/",/);
   const p = platform();
+  const window = await bootApp({ beforeScripts: p.beforeScripts });
+  assert.equal(window.HAIMUNIA_CONFIG.newApp.enabled, true);
+  assert.match(window.HAIMUNIA_CONFIG.newApp.url, /^https:\/\//);
+  assert.ok(window.document.getElementById("newAppBanner"), "the home screen invitation");
+  window.openSettings();
+  const row = window.document.querySelector("#settingsOverlay [data-action='open-transfer']");
+  assert.ok(row, "Settings: יצירת קוד העברה");
+  assert.match(row.className, /\blink-btn--tap\b/, "a 44 px target, like the other new-app links (Q-74)");
+});
+
+test("switched OFF: no invitation, no transfer row, and the action does nothing", async () => {
+  const p = platform({ enabled: false });
   const window = await bootApp({ beforeScripts: p.beforeScripts });
   assert.equal(window.HAIMUNIA_CONFIG.newApp.enabled, false);
   assert.equal(window.document.getElementById("newAppBanner"), null);
   assert.ok(!window.document.body.innerHTML.includes("יצירת קוד העברה"));
   window.openTransfer();
   assert.ok(!window.document.getElementById("transferOverlay").classList.contains("open"));
-  const src = readFileSync(new URL("../app-config.js", import.meta.url), "utf8");
-  assert.match(src, /newApp: Object\.freeze\(\{\n\s+enabled: false,/);
 });
 
 test("ON: a dismissible invitation on the home screen that stays dismissed", async () => {
