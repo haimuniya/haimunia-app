@@ -1,3 +1,13 @@
+# 3.4.3 — creating a transfer code survives a cold server — 2026-12-02
+
+- Q-82: when transfer-put does not answer, the app tries once more, about 1.5 s later, before showing an error. "Does
+  not answer" is a 502, 503 or 504 from the platform (a cold start of the function) or a dropped network.
+  - The button stays busy through it.
+  - transfer-put's own 503 "full" is an answer and is not retried.
+  - Found by the lab (haimunia-app-demo run 46875111811): the club side's transfer-take answered 503 once.
+- test/new-app-transfer.test.mjs: a bare 503 then 200 gives the code (two calls); 503 twice gives the server message;
+  "full" is not retried; a dropped network gets its one retry.
+
 # 3.4.2 — the move to the new app is on — 2026-12-02
 
 - Q-81 (owner, 2026-12-02): `newApp.enabled` is true in app-config.js.
