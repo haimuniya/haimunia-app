@@ -15,7 +15,7 @@ let barWeight = 20;
 // Single source of truth for the app version. After bumping this, run
 // `npm run sync-version` to copy it into SW_VERSION in sw.js — `npm test`
 // fails if the two drift apart.
-const APP_VERSION = "3.4.2";
+const APP_VERSION = "3.4.3";
 
 // A movement typed into the WOD builder that isn't in the built-in list
 // above - persisted (see WODTAGSTORE), same "custom X" pattern as
@@ -1861,17 +1861,26 @@ async function createTransferCode() {
   const iv = window.crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await window.crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: new TextEncoder().encode(TRANSFER_AAD) }, key, plain));
   if (ct.length > TRANSFER_MAX_CIPHERTEXT) throw new Error("too_large");
-  let res;
-  try {
-    res = await fetch(usage.url.replace(/\/+$/, "") + "/functions/v1/transfer-put", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: usage.key },
-      body: JSON.stringify({ lookup, iv: transferB64(iv), ciphertext: transferB64(ct) }),
-      credentials: "omit", cache: "no-store",
-    });
-  } catch (e) { throw new Error("network"); }
+  // Q-82: one retry, about 1.5 s later, when the function did not answer (a 502/503/504 from the platform, a cold
+  // start) or the network dropped. transfer-put's own 503 { error: "full" } is an answer and is not retried. The
+  // button stays busy through the retry: this is still awaited.
+  const send = () => fetch(usage.url.replace(/\/+$/, "") + "/functions/v1/transfer-put", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: usage.key },
+    body: JSON.stringify({ lookup, iv: transferB64(iv), ciphertext: transferB64(ct) }),
+    credentials: "omit", cache: "no-store",
+  });
+  const isFull = async (r) => { try { const b = await (r.clone ? r.clone() : r).json(); return !!(b && b.error === "full"); } catch (e) { return false; } };
+  let res = null;
+  for (let attempt = 0; ; attempt++) {
+    let netErr = false;
+    try { res = await send(); } catch (e) { netErr = true; }
+    const retry = attempt === 0 && (netErr || ([502, 503, 504].includes(res.status) && !(res.status === 503 && await isFull(res))));
+    if (!retry) { if (netErr) throw new Error("network"); break; }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
   if (res.status === 429) throw new Error("rate_limited");
-  if (res.status === 503) throw new Error("full");
+  if (res.status === 503 && await isFull(res)) throw new Error("full");
   if (res.status === 413) throw new Error("too_large");
   if (!res.ok) throw new Error("server");
   return transferEncodeCode(codeBytes);

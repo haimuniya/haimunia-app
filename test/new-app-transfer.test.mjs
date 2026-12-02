@@ -154,3 +154,30 @@ test("ON: the dialog shows the code once, and failures say what to do", async ()
   window.openTransfer();
   assert.ok(!overlay.textContent.includes("הקוד שלכם"), "the code is not shown again");
 });
+
+// Q-82: transfer-put did not answer (a cold start: 502/503/504) or the network dropped: one retry, about 1.5 s later.
+// Its own 503 { error: "full" } is an answer and is never retried.
+test("Q-82: a bare 503 then 200 gives the code after one retry; 503 'full' says so with no retry; a dropped network gets one retry", async () => {
+  const run = async (answers) => {
+    const queue = answers.slice();
+    const p = platform({ enabled: true, respond: () => { const a = queue.shift(); return a === "net" ? Promise.reject(new TypeError("offline")) : Promise.resolve(a || { ok: true, status: 200, json: async () => ({ status: "stored" }) }); } });
+    const window = await bootApp({ beforeScripts: p.beforeScripts });
+    window.openTransfer();
+    await window.runCreateTransfer();
+    return { text: window.document.getElementById("transferOverlay").textContent, puts: p.calls.filter((c) => c.url.includes("transfer-put")).length };
+  };
+  const bare503 = { ok: false, status: 503, json: async () => ({}) };
+  const full503 = { ok: false, status: 503, json: async () => ({ error: "full" }) };
+  let r = await run([bare503]);
+  assert.match(r.text, /הקוד שלכם/, "the code after the retry");
+  assert.equal(r.puts, 2);
+  r = await run([bare503, bare503]);
+  assert.match(r.text, /השרת לא ענה/, "twice: the server message");
+  assert.equal(r.puts, 2, "one retry, no more");
+  r = await run([full503]);
+  assert.match(r.text, /השרת עמוס כרגע/);
+  assert.equal(r.puts, 1, "'full' is not retried");
+  r = await run(["net"]);
+  assert.match(r.text, /הקוד שלכם/);
+  assert.equal(r.puts, 2);
+});
